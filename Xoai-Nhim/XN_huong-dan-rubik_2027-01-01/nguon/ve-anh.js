@@ -1,61 +1,83 @@
+// Ghép khối Rubik 3D + bé Nhím + chữ thành bộ 10 ảnh.  node ve-anh.js <thư mục ảnh dựng> [mã ảnh ...]
 const C=require('./cube'),fs=require('fs'),path=require('path'),{chromium}=require('playwright');
-const log=console.log;console.log=()=>{};const K=require('./kiem-tra');console.log=log;
-const b64=(f,m)=>`data:${m};base64,`+fs.readFileSync(path.join(__dirname,f)).toString('base64');
+const dir=process.argv[2],only=process.argv.slice(3);const log=console.log;console.log=()=>{};const {s6}=require('./chuong-1-3');console.log=log;
+const b64=(f,m)=>`data:${m};base64,`+fs.readFileSync(path.resolve(__dirname,f)).toString('base64');
+const im=id=>{const j=path.join(dir,id+'.jpg');return fs.existsSync(j)?b64(j,'image/jpeg'):b64(path.join(dir,id+'.png'),'image/png');};
+const M=JSON.parse(fs.readFileSync(path.join(dir,'mui-ten.json')));
 const rg={latin:'U+0000-00FF,U+2000-206F','latin-ext':'U+0100-02BA,U+1E00-1E9F',vietnamese:'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB'};
 let ff='';for(const w of[600,800])for(const s in rg)ff+=`@font-face{font-family:Baloo;font-weight:${w};src:url(${b64(`font/baloo-2-${s}-${w}-normal.woff2`,'font/woff2')});unicode-range:${rg[s]}}`;
 for(const w of[700,800])ff+=`@font-face{font-family:Nunito;font-weight:${w};src:url(${b64(`font/Nunito-${w}.ttf`,'font/ttf')})}`;
-// ---- Nhím ---- gốc toạ độ = giữa khối Rubik Nhím đang ôm
-function nhim(cube,{face='cuoi',S=62}={}){
- const o='#8E5443',sk='#F8CC8E',q='#B8714A';
- const spikes=(cx,cy,rx,ry,n,d,a0,a1)=>{let p='';for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180,b=(a0+(a1-a0)*(i+.5)/n)*Math.PI/180;
-  const X=(t,k)=>`${(cx+Math.cos(t)*rx*k).toFixed(1)} ${(cy+Math.sin(t)*ry*k).toFixed(1)}`;p+=(i?'L':'M')+X(a,1);if(i<n)p+='L'+X(b,1+d);}return p+'Z';};
- const eyes=face==='nhay'?`<circle cx="-52" cy="-212" r="13" fill="#4A2C23"/><circle cx="-47" cy="-217" r="4.5" fill="#fff"/><path d="M38-210q14-16 28 0" fill="none" stroke="#4A2C23" stroke-width="8" stroke-linecap="round"/>`
-  :[-52,52].map(x=>`<circle cx="${x}" cy="-212" r="13" fill="#4A2C23"/><circle cx="${x+5}" cy="-217" r="4.5" fill="#fff"/>`).join('');
- return `<g stroke-linejoin="round">
- <path d="${spikes(0,10,205,190,20,.13,120,420)}" fill="${q}" stroke="${o}" stroke-width="9"/>
- <ellipse cx="-75" cy="200" rx="52" ry="26" fill="${sk}" stroke="${o}" stroke-width="9"/><ellipse cx="75" cy="200" rx="52" ry="26" fill="${sk}" stroke="${o}" stroke-width="9"/>
- <path d="M-150 60Q-160-60 0-80Q160-60 150 60Q140 195 0 195Q-140 195-150 60Z" fill="#D8322F" stroke="${o}" stroke-width="9"/>
- <path d="${spikes(0,-215,168,140,19,.17,150,390)}" fill="${q}" stroke="${o}" stroke-width="9"/>
- <circle cx="-122" cy="-280" r="27" fill="${sk}" stroke="${o}" stroke-width="9"/><circle cx="122" cy="-280" r="27" fill="${sk}" stroke="${o}" stroke-width="9"/>
- <path d="M0-262Q40-320 100-285Q150-245 132-185Q105-98 0-98Q-105-98-132-185Q-150-245-100-285Q-40-320 0-262Z" fill="${sk}" stroke="${o}" stroke-width="9"/>
- ${eyes}<ellipse cx="-88" cy="-178" rx="20" ry="13" fill="#F2937C"/><ellipse cx="88" cy="-178" rx="20" ry="13" fill="#F2937C"/>
- <ellipse cx="0" cy="-190" rx="17" ry="13" fill="#4A2C23"/><path d="M-22-165q22 24 44 0" fill="none" stroke="#4A2C23" stroke-width="7" stroke-linecap="round"/>
- <path d="M-112-296Q0-385 112-296Q118-330 92-352Q0-410-92-352Q-118-330-112-296Z" fill="#D8322F" stroke="${o}" stroke-width="9"/><path d="M-100-326Q0-398 100-326" fill="none" stroke="#FFD21F" stroke-width="8"/>
- </g><g transform="translate(0,42)">${cube(S)}</g>
- ${[-1,1].map(d=>`<g transform="translate(${d*S*2.13},72) rotate(${d*-12})"><ellipse rx="27" ry="40" fill="${sk}" stroke="${o}" stroke-width="9"/><path d="M${-d*22}-12h${-d*-16}M${-d*24} 8h${-d*-16}" stroke="${o}" stroke-width="6" stroke-linecap="round"/></g>`).join('')}`;}
-const svg=(w,h,vb,c)=>`<svg width="${w}" height="${h}" viewBox="${vb}" style="display:block;overflow:visible">${c}</svg>`;
-const css=`${ff}*{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;background:#EAF7F8;font-family:Nunito;font-weight:800;color:#4A2C23;position:relative;overflow:hidden}
-h1{font:800 76px/1.02 Baloo;color:#0F7C86;letter-spacing:-.5px}.sub{font-size:33px;line-height:1.3}.hd{position:absolute;left:60px;right:60px;top:48px}
-.logo{position:absolute;right:60px;bottom:42px;font:800 34px Baloo;color:#0F7C86}.pg{position:absolute;left:60px;bottom:46px;font:800 30px Baloo;color:#8E5443}
-.card{background:#fff;border:5px solid #BFE0E3;border-radius:36px;position:absolute}.w{font:800 54px/1 Baloo;color:#C2187A}.n{width:62px;height:62px;border-radius:50%;background:#0F7C86;color:#fff;font:800 40px/66px Baloo;text-align:center;position:absolute}
-.tip{position:absolute;left:60px;right:60px;background:#FFE9A8;border-radius:30px;padding:20px 32px;font-size:31px;line-height:1.32}b{color:#C2187A}`;
-const page=(b,n)=>`<html><meta charset=utf8><style>${css}</style><body>${b}${n?`<div class=pg>${n}</div>`:''}<div class=logo>Xoài Nhím 2 chị em</div></body></html>`;
-// hoa mai / hoa đào trang trí
-const hoa=(x,y,r,c='#FFC928')=>`<g transform="translate(${x},${y})">${[0,72,144,216,288].map(a=>`<circle cx="${Math.cos(a*Math.PI/180)*r}" cy="${Math.sin(a*Math.PI/180)*r}" r="${r*.72}" fill="${c}"/>`).join('')}<circle r="${r*.42}" fill="#E47E18"/></g>`;
-const mess=C.run(C.solved(),"R U2 F' L D' B R' U F2 L' D R");
-const T=["R","U","R'","U'"],W=['LÊN','TRÁI','XUỐNG','PHẢI'],E=['Cột bên phải đẩy lên','Tầng trên gạt sang trái','Cột bên phải kéo xuống','Tầng trên gạt sang phải'];
-const P={};
-P['01-bia']=page(`<svg style="position:absolute;inset:0" width=1080 height=1350>${hoa(90,560,24)}${hoa(985,500,30)}${hoa(130,930,32,'#F58FA8')}${hoa(960,900,22,'#F58FA8')}${hoa(70,760,15)}${hoa(1015,705,16)}</svg>
-<div style="position:absolute;top:52px;width:100%;text-align:center"><h1 style="font-size:122px;line-height:.98">Giải Rubik<br><span style="color:#D8322F">cùng bạn Nhím</span></h1><div class=sub style="font-size:42px;margin-top:10px">Không cần học chữ cái R, U, F. Chỉ nhìn hình!</div></div>
-<div style="position:absolute;left:190px;top:392px">${svg(700,735,'-260 -415 520 660',nhim(S=>C.draw(mess,{S}),{face:'nhay',S:66}))}</div>
-<div class=tip style="bottom:138px;text-align:center;font-size:38px;padding:18px">Tết này, cả nhà cùng xoay nha! 🧧</div>`,'Lưu lại, vuốt từng ảnh');
-let cur=C.solved(),cards='';
-T.forEach((m,i)=>{const s=cur;cur=C.run(cur,m);const x=60+(i%2)*490,y=262+(i/2|0)*432;
- cards+=`<div class=card style="left:${x}px;top:${y}px;width:470px;height:412px"><div class=n style="left:20px;top:18px">${i+1}</div><div class=w style="position:absolute;left:98px;top:24px">${W[i]}</div><div style="position:absolute;left:98px;top:78px;font-size:27px">${E[i]}</div>
- <div style="position:absolute;left:75px;top:108px">${svg(320,290,'-160 -150 320 290',C.draw(s,{S:53,move:m}))}</div></div>`;});
-P['04-cau-than-chu']=page(`<div class=hd><h1>Câu thần chú 4 nhịp</h1><div class=sub style="margin-top:4px;padding-right:200px">Vừa xoay vừa đọc to: <b>Lên – Trái – Xuống – Phải</b></div></div>
-<div style="position:absolute;right:48px;top:14px">${svg(190,241,'-260 -415 520 660',nhim(S=>C.draw(C.solved(),{S})))}</div>${cards}
-<div class=tip style="top:1122px;padding:15px 32px">🎯 <b>Thử ngay:</b> đọc câu này đúng <b>6 lần</b>, khối Rubik sẽ trở về y như lúc đầu!</div>`,'4/12');
-const row=(y,t,cube,big,d)=>`<div class=card style="left:60px;right:60px;top:${y}px;height:178px"><div style="position:absolute;left:26px;top:13px">${svg(144,144,'-72 -72 144 144',C.top(cube,43))}</div><div style="position:absolute;left:198px;top:24px;width:545px"><div class=w style="font-size:46px;color:#0F7C86">${t}</div><div style="font-size:29px;line-height:1.3;margin-top:6px">${d}</div></div><div style="position:absolute;right:26px;top:26px;width:150px;text-align:center"><div style="font:800 92px/84px Baloo;color:#C2187A">${big}</div><div style="font-size:27px">lần</div></div></div>`;
-const mini=(m,l)=>`<div style="text-align:center;width:215px">${svg(215,190,'-165 -148 330 292',C.draw(C.solved(),{S:60,move:m,mask:(q,s)=>s.c!=='Y'||(q.st.length===3)}))}<div class=w style="font-size:33px;margin-top:4px">${l}</div></div>`;
-P['09-chu-thap-vang']=page(`<div class=hd><h1>Bước 5: Chữ thập vàng</h1><div class=sub style="margin-top:4px">Mặt <b>vàng</b> ở trên. Mỗi lần làm đủ 3 việc này:</div></div>
-<div style="position:absolute;right:52px;top:12px">${svg(146,185,'-260 -415 520 660',nhim(S=>C.draw(K.cross,{S,mask:(q,s)=>s.c==='Y'?q.st.length===3:false})))}</div>
-<div class=card style="left:60px;right:60px;top:204px;height:282px"></div>
-<div style="position:absolute;left:84px;top:222px">${mini('F','Mặt trước ↻')}</div>
-<div style="position:absolute;left:330px;top:246px;width:420px;height:190px;background:#FBE3F0;border-radius:30px;text-align:center;padding-top:22px"><div style="font-size:30px">Câu thần chú 1 lượt</div><div class=w style="font-size:52px;line-height:1.02;margin-top:8px">Lên – Trái<br>Xuống – Phải</div></div>
-<div style="position:absolute;left:780px;top:222px">${mini("F'",'Mặt trước ↺')}</div>
-<div style="position:absolute;left:60px;top:502px;font:800 42px Baloo;color:#0F7C86">Nhìn từ trên xuống, khối của bé giống hình nào?</div>
-${row(566,'Một vạch ngang',K.line,1,'Cầm cho vạch nằm ngang rồi làm.')}${row(758,'Chữ L',K.L2,2,'Cầm cho chữ L nằm góc trên bên trái.')}${row(950,'Một chấm',K.dot,3,'Làm 1 lần, quay cả khối cho chữ L giống hình trên, rồi làm 2 lần nữa.')}
-<div class=tip style="top:1142px;padding:12px 32px">👀 Chỉ nhìn 4 ô nằm giữa cạnh, chưa cần để ý 4 ô góc.</div>`,'9/12');
-(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1350},deviceScaleFactor:2});
-for(const n in P){await p.setContent(P[n]);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:path.join(__dirname,'../anh-mau',`XN_rubik_${n}_2027-01-01.png`)});}await b.close();})();
+// mũi tên vẽ theo toạ độ máy ảnh 3D
+function arrow(pts,w,h,S){const q=pts.map(p=>[p[0]*w,p[1]*h]),n=q.length-1,e=q[n],f=q[n-6],a=Math.atan2(e[1]-f[1],e[0]-f[0]),H=S*.62,tip=[e[0]+Math.cos(a)*S*.2,e[1]+Math.sin(a)*S*.2],B=[tip[0]-Math.cos(a)*H*1.15,tip[1]-Math.sin(a)*H*1.15];
+ const line=q.filter(p=>Math.hypot(p[0]-e[0],p[1]-e[1])>H*.9).map(p=>p.map(t=>t.toFixed(1)).join()).join(' '),tri=[tip,[B[0]-Math.sin(a)*H*.72,B[1]+Math.cos(a)*H*.72],[B[0]+Math.sin(a)*H*.72,B[1]-Math.cos(a)*H*.72]].map(p=>p.map(t=>t.toFixed(1)).join()).join(' ');
+ const L=(c,x,t)=>`<polyline points="${line}" fill="none" stroke="${c}" stroke-width="${x}" stroke-linecap="round" stroke-linejoin="round"/><polygon points="${tri}" fill="${c}" stroke="${c}" stroke-width="${t}" stroke-linejoin="round"/>`;
+ return L('#fff',S*.56,S*.34)+L('#D6127F',S*.32,S*.1);}
+const NAME={R:['Cột phải','LÊN'],"R'":['Cột phải','XUỐNG'],U:['Tầng trên','TRÁI'],"U'":['Tầng trên','PHẢI'],U2:['Tầng trên','TRÁI ×2'],F:['Mặt trước','↻ XUÔI'],"F'":['Mặt trước','↺ NGƯỢC'],F2:['Mặt trước','↻ ×2'],L:['Cột trái','XUỐNG'],"L'":['Cột trái','LÊN']};
+const cell=(id,n,mv,t)=>{const [a,b]=t||NAME[mv];return `<div class=cell><div class=ph><img class=bg src="${im(id)}"><img src="${im(id)}">${mv?`<svg viewBox="0 0 232 190">${arrow(M[id],232,190,46)}</svg>`:''}</div>${n?`<div class=n>${n}</div>`:''}<div class=a>${a}</div><div class=b>${b}</div></div>`;};
+const moves=(id,a)=>a.split(' ').map((m,i)=>cell(`${id}_${i+1}`,i+1,m)).join('');
+const note=(h,t,c='')=>`<div class="note ${c}"><div class=nh>${h}</div><div>${t}</div></div>`;
+// ---- bé Nhím (nhân vật vẽ, mũ lông nhím) ---- tâm khối Rubik = (0,0)
+function be(id,{wink,point,W=300,mark}={}){
+ const o='#7A4636',sk='#FBD3A6',q='#9C5F41',k=`stroke="${o}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"`;
+ const sp=(cx,cy,rx,ry,n,d,a0,a1)=>{let p='';for(let i=0;i<=n;i++){const X=(t,r)=>`${(cx+Math.cos(t)*rx*r).toFixed(1)} ${(cy+Math.sin(t)*ry*r).toFixed(1)}`,a=(a0+(a1-a0)*i/n)*Math.PI/180,b=(a0+(a1-a0)*(i+.5)/n)*Math.PI/180;p+=(i?'L':'M')+X(a,1);if(i<n)p+='L'+X(b,1+d);}return p+'Z';};
+ const eye=(x,w)=>w?`<path d="M${x-15}-212q15-17 30 0" fill="none" stroke="#3A221C" stroke-width="8" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="-212" rx="13" ry="16" fill="#3A221C"/><circle cx="${x+5}" cy="-218" r="5" fill="#fff"/>`;
+ const hand=(x,y,r)=>`<g transform="translate(${x},${y}) rotate(${r})"><ellipse rx="27" ry="33" fill="${sk}" ${k}/><path d="M-10-20v22M8-21v22" stroke="${o}" stroke-width="5" stroke-linecap="round"/></g>`;
+ const H=W/2;let mk='';if(mark&&M[id]){const P=M[id].map(p=>[(p[0]-.5)*W*1.0,(p[1]-.5)*W]);
+  mk=P.length>1?`<polygon points="${P.map(p=>p.join()).join(' ')}" fill="none" stroke="#fff" stroke-width="13" stroke-linejoin="round"/><polygon points="${P.map(p=>p.join()).join(' ')}" fill="none" stroke="#D6127F" stroke-width="7" stroke-linejoin="round"/>`
+   :`<circle cx="${P[0][0]}" cy="${P[0][1]}" r="40" fill="none" stroke="#fff" stroke-width="13"/><circle cx="${P[0][0]}" cy="${P[0][1]}" r="40" fill="none" stroke="#D6127F" stroke-width="7"/>`;}
+ return `<path d="M-128 225Q-150-20-70-85Q0-110 70-85Q150-20 128 225Z" fill="#E23A34" ${k}/>
+ <path d="M-70-85L0-52L70-85" fill="none" stroke="#FFD34A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+ <g transform="translate(0,-92) scale(.8) translate(0,92)"><path d="${sp(0,-225,158,146,21,.15,112,428)}" fill="${q}" ${k}/>
+ <circle cx="-98" cy="-345" r="28" fill="#E9B08A" ${k}/><circle cx="98" cy="-345" r="28" fill="#E9B08A" ${k}/>
+ <ellipse cx="0" cy="-206" rx="122" ry="108" fill="${sk}" ${k}/>
+ <path d="M-112-236Q-92-312 0-314Q92-312 112-236Q70-284 34-262Q10-292-22-262Q-66-286-112-236Z" fill="#33211C" stroke="#33211C" stroke-width="5" stroke-linejoin="round"/>
+ ${eye(-48)}${eye(48,wink)}<ellipse cx="-80" cy="-176" rx="20" ry="13" fill="#F79A88"/><ellipse cx="80" cy="-176" rx="20" ry="13" fill="#F79A88"/>
+ <path d="M-7-190q7 7 14 0" fill="none" stroke="${o}" stroke-width="6" stroke-linecap="round"/><path d="M-26-164Q0-128 26-164Z" fill="#B3352F" stroke="#3A221C" stroke-width="6" stroke-linejoin="round"/>
+ <path d="M-70-356Q0-395 70-356" fill="none" stroke="#E23A34" stroke-width="15" stroke-linecap="round"/><g transform="translate(66,-356)">${[0,72,144,216,288].map(a=>`<circle cx="${Math.cos(a*Math.PI/180)*15}" cy="${Math.sin(a*Math.PI/180)*15}" r="12" fill="#FFC928"/>`).join('')}<circle r="8" fill="#E2671A"/></g></g>
+ <path d="M-118-30Q-190 30-118 70" fill="none" stroke="${o}" stroke-width="62" stroke-linecap="round"/><path d="M-118-30Q-190 30-118 70" fill="none" stroke="#E23A34" stroke-width="46" stroke-linecap="round"/>
+ ${point?`<path d="M118-30Q196-20 196-120" fill="none" stroke="${o}" stroke-width="62" stroke-linecap="round"/><path d="M118-30Q196-20 196-120" fill="none" stroke="#E23A34" stroke-width="46" stroke-linecap="round"/><path d="M196-165v-44" stroke="${o}" stroke-width="32" stroke-linecap="round"/><ellipse cx="196" cy="-158" rx="28" ry="28" fill="${sk}" ${k}/><path d="M196-160v-49" stroke="${sk}" stroke-width="17" stroke-linecap="round"/>`
+ :`<path d="M118-30Q190 30 118 70" fill="none" stroke="${o}" stroke-width="62" stroke-linecap="round"/><path d="M118-30Q190 30 118 70" fill="none" stroke="#E23A34" stroke-width="46" stroke-linecap="round"/>`}
+ <image href="${im(id)}" x="${-H}" y="${-H+38}" width="${W}" height="${W}"/><g transform="translate(0,38)">${mk}</g>
+ ${hand(-W*.37,70,14)}${point?'':hand(W*.37,70,-14)}`;}
+const svg=(w,h,vb,c,st='')=>`<svg width="${w}" height="${h}" viewBox="${vb}" style="position:absolute;overflow:hidden;${st}">${c}</svg>`;
+const hoa=(x,y,r,c)=>`<g transform="translate(${x},${y})">${[0,72,144,216,288].map(a=>`<circle cx="${Math.cos(a*Math.PI/180)*r}" cy="${Math.sin(a*Math.PI/180)*r}" r="${r*.74}" fill="${c}"/>`).join('')}<circle r="${r*.42}" fill="#E2671A"/></g>`;
+const css=`${ff}*{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;background:#EAF6F7;font-family:Nunito;font-weight:800;color:#33211C;position:relative;overflow:hidden}
+.top{position:absolute;left:0;right:0;top:0;height:150px;background:var(--c);color:#fff;padding:20px 52px}.ch{font:800 30px/1.1 Baloo;opacity:.95}h1{font:800 62px/1.15 Baloo}
+.hero{position:absolute;left:40px;top:166px;width:1000px;height:478px}.bub{position:absolute;left:432px;top:18px;width:568px;min-height:180px;background:#fff;border-radius:34px;padding:22px 30px;font-size:31px;line-height:1.34}.bub:before{content:"";position:absolute;left:-26px;top:84px;border:16px solid transparent;border-right-color:#fff;border-left:0;border-right-width:28px}
+.bub h2{font:800 38px/1.15 Baloo;color:var(--c);margin-bottom:6px}.grid{position:absolute;left:40px;right:40px;top:660px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px 16px}
+.cell{background:#fff;border-radius:26px;overflow:hidden;position:relative;text-align:center;height:282px}.ph{position:relative;height:194px}.ph img,.ph svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.n{position:absolute;left:10px;top:10px;width:48px;height:48px;border-radius:50%;background:var(--c);color:#fff;font:800 31px/51px Baloo}
+.a{font-size:24px;line-height:1.1;margin-top:10px}.b{font:800 37px/1.18 Baloo;color:#D6127F;white-space:nowrap}.note{background:#FFE9A8;border-radius:26px;padding:18px 26px;font-size:28px;line-height:1.32;display:flex;flex-direction:column;justify-content:center}.nh{font:800 33px/1.2 Baloo;color:#B4410F}.w2{grid-column:span 2}.w4{grid-column:span 4}.w3{grid-column:span 3}
+.ft{position:absolute;left:52px;right:52px;bottom:24px;font:800 29px Baloo;color:#33211C;display:flex;justify-content:space-between}b{color:#D6127F}.dot{display:flex;gap:14px}.big.w2 .ph img{object-fit:contain}.big.w2 .ph img.bg{object-fit:cover;filter:blur(14px);transform:scale(1.15)}.big .ph{height:270px;overflow:hidden}.big{height:360px}`;
+const COLR={1:'#1B7F4B',2:'#1F5FBF',3:'#C2410C'},NM={1:'Chương 1: Giải tầng 1',2:'Chương 2: Giải tầng 2',3:'Chương 3: Giải tầng 3'};
+let P={};const order=['00','11','12','13','21','22','31','32','33','34'];
+const pg=(id,ch,t,bub,grid,o={})=>P[id]=`<html><meta charset=utf8><style>:root{--c:${COLR[ch]}}${css}</style><body><div class=top><div class=ch>${NM[ch]}</div><h1>${t}</h1></div>
+<div class=hero>${svg(430,478,'-236 -345 472 530',be('h'+id,{mark:1,W:330,...o}),'left:-6px;top:0')}<div class=bub>${bub}</div></div><div class=grid>${grid}</div><div class=ft><span>Xoài Nhím 2 chị em</span><span>${order.indexOf(id)+1}/10</span></div></body></html>`;
+const top=(c,x='')=>svg(150,150,'-75 -75 150 150',C.top(c,42)+x,'right:24px;bottom:-166px');
+P['00']=`<html><meta charset=utf8><style>:root{--c:#1B7F4B}${css}</style><body style="background:#FFE08A"><svg style="position:absolute;inset:0" width=1080 height=1350>${hoa(80,420,24,'#F58FA8')}${hoa(1000,470,32,'#F58FA8')}${hoa(110,800,34,'#F58FA8')}${hoa(985,850,24,'#fff')}${hoa(60,620,16,'#fff')}${hoa(1030,660,16,'#fff')}</svg>
+<div style="position:absolute;top:36px;width:100%;text-align:center"><div style="font:800 128px/1 Baloo;color:#C8201C">Nhím giải Rubik</div><div style="font:800 50px/1.2 Baloo">Dễ hiểu, chỉ cần nhìn hình</div></div>
+${svg(860,905,'-245 -345 490 516',be('h00',{wink:1,W:330}),'left:110px;top:212px')}
+<div style="position:absolute;left:40px;right:40px;bottom:84px;display:flex;gap:18px">${[1,2,3].map(i=>`<div style="flex:1;background:${COLR[i]};color:#fff;border-radius:30px;text-align:center;padding:18px 8px"><div style="font:800 32px/1.1 Baloo">Chương ${i}</div><div style="font:800 54px/1.1 Baloo">Tầng ${i}</div></div>`).join('')}</div><div class=ft><span>Xoài Nhím 2 chị em</span><span>1/10</span></div></body></html>`;
+pg('11',1,'Hình 1: Làm bông hoa trắng',`<h2>Tìm 4 miếng cạnh màu trắng</h2>Miếng cạnh là miếng có <b>2 màu</b>. Đưa 4 miếng đó lên quanh <b>ô vàng ở giữa</b>, như bông hoa nhụy vàng, cánh trắng.`,
+ `<div class="cell big w2">${cell('11_1',1,'',['Bắt đầu','KHỐI ĐANG RỐI']).replace('<div class=cell>','').slice(0,-6)}</div><div class="cell big w2">${cell('11_2',2,'',['Đích đến','BÔNG HOA TRẮNG']).replace('<div class=cell>','').slice(0,-6)}</div>${note('Mẹo của Nhím','Trước khi đưa một cánh lên, nhìn xem chỗ đó đã có cánh trắng chưa. Có rồi thì xoay tầng trên sang chỗ trống. Các ô góc màu gì cũng được.','w4" style="height:200px')}`);
+pg('12',1,'Hình 2: Chữ thập trắng',`<h2>Đưa từng cánh hoa xuống đáy</h2>Nhìn <b>cạnh bên</b> của cánh trắng. Xoay tầng trên tới khi màu cạnh bên <b>trùng với ô giữa</b> của mặt đó, rồi xoay mặt đó 2 lần.`,
+ `<div style="grid-column:span 4;display:grid;grid-template-columns:repeat(3,1fr);gap:16px">${cell('12_1',1,'U',['Xoay tầng trên tới khi','TRÙNG MÀU']).replace('class=cell','class="cell big"')}${cell('12_2',2,'F2',['Xoay mặt trước','2 LẦN']).replace('class=cell','class="cell big"')}${cell('12_3',3,'',['Đủ 4 cánh, dưới đáy có','CHỮ THẬP']).replace('class=cell','class="cell big"')}</div>${note('Mẹo của Nhím','Xong một cánh thì quay cả khối sang mặt khác và làm y như vậy. Hình 3 là nhìn từ dưới lên.','w4" style="height:200px')}`);
+const T="R U R' U'";
+pg('13',1,'Hình 3: Bốn góc trắng',`<h2>Câu thần chú 4 nhịp</h2>Giữ ô vàng ở trên. Để góc có màu trắng ở <b>góc phải trước</b> của tầng trên, ngay trên chỗ của nó. Đọc và xoay: <b>Lên, Trái, Xuống, Phải</b>.`,
+ `${moves('13',T)}${note('Làm tới khi góc vào chỗ','Có góc chỉ cần 1 lần, có góc cần 3 hoặc 5 lần. Xong thì làm góc tiếp theo.','w2" style="height:270px')}${note('Góc trắng kẹt ở tầng dưới?','Quay cho góc đó ở bên phải phía trước, làm 1 lần để nó nhảy lên trên.','w2" style="height:270px')}`);
+const tb=(d)=>`<h2>Tìm chữ T ngược</h2>Xoay tầng trên tới khi mặt trước có <b>chữ T ngược</b> cùng màu. Nhìn ô <b>trên đỉnh</b> của miếng đó: trùng màu với <b>mặt ${d}</b> thì làm hình này.<div style="font-size:26px;line-height:1.3;margin-top:12px">${d==='bên trái'?'8 bước này giống hình 1, chỉ đổi phải thành trái. ':''}Không thấy miếng nào để làm chữ T? Cầm chỗ sai ở tầng 2 sang <b>${d}</b>, làm 1 lần để đẩy miếng kẹt lên.</div>`;
+pg('21',2,'Hình 1: Miếng đi sang phải',tb('bên phải'),moves('21',"U R U' R' U' F' U F"));
+pg('22',2,'Hình 2: Miếng đi sang trái',tb('bên trái'),moves('22',"U' L' U L U F U' F'"),{});
+const K=(()=>{const l=console.log;console.log=()=>{};const k=require('./kiem-tra');console.log=l;return k;})();
+const cs=(c,t,d)=>`<div style="display:flex;gap:14px;align-items:center;flex:1"><svg width=92 height=92 viewBox="-72 -72 144 144" style="flex:none">${C.top(c,43)}</svg><div style="line-height:1.15"><div style="font:800 34px/1.1 Baloo;color:#D6127F">${t}</div><div style="font-size:24px">${d}</div></div></div>`;
+pg('31',3,'Hình 1: Chữ thập vàng',`<h2>Mặt trên giống hình nào?</h2><div style="display:flex;flex-direction:column;gap:12px;margin-top:8px">${cs(K.line,'Vạch ngang: 1 lần','Cầm cho vạch nằm ngang.')}${cs(K.L2,'Chữ L: 2 lần','Cầm cho chữ L ở góc trên bên trái.')}${cs(K.dot,'Một chấm: 3 lần','Làm 1 lần, quay khối cho chữ L giống hình trên, rồi làm 2 lần.')}</div>`,
+ `${moves('31',`F ${T} F'`)}${note('Dễ nhớ','Ở giữa vẫn là câu thần chú <b>Lên, Trái, Xuống, Phải</b>. Chưa cần để ý 4 ô góc.','w2" style="height:282px')}`);
+pg('32',3,'Hình 2: Khớp màu 4 cạnh',`<h2>Tìm 2 cạnh đã trùng màu</h2>Xoay tầng trên tới khi có 2 cạnh trùng màu với ô giữa. Cầm cho 2 cạnh đó ở <b>bên phải</b> và <b>phía sau</b>.<div style="display:flex;align-items:center;gap:16px;margin-top:10px;font-size:25px;line-height:1.25"><svg width=128 height=128 viewBox="-98 -98 180 180" style="flex:none">${C.top(s6,42)}<circle cx="68" cy="0" r="22" fill="#1B7F4B"/><path d="M58 0l7 8 13-15" stroke="#fff" stroke-width="6" fill="none"/><circle cx="0" cy="-70" r="22" fill="#1B7F4B"/><path d="M-10-70l7 8 13-15" stroke="#fff" stroke-width="6" fill="none"/></svg><div>Nhìn từ trên xuống. Nếu 2 cạnh đúng nằm đối diện nhau, làm 1 lần rồi tìm lại.</div></div>`,
+ `${moves('32',"R U R' U R U2 R'")}${note('Cuối cùng','Xoay tầng trên sang <b>trái</b> 1 lần nữa.','" style="height:282px;padding:16px 20px')}`);
+pg('33',3,'Hình 3: Góc về đúng chỗ',`<h2>Tìm 1 góc đã đúng chỗ</h2>Góc đúng chỗ có <b>3 màu trùng với 3 mặt</b> quanh nó, xoay lệch cũng được. Cầm cho góc đó ở <b>bên phải phía trước</b> rồi làm 8 bước.<br>Làm xong chưa đủ 4 góc thì làm lại 1 lần. Chưa có góc nào đúng: làm 1 lần rồi tìm lại.`,moves('33',"U R U' L' U R' U' L"));
+pg('34',3,'Hình 4: Xoay góc, hoàn thành!',`<h2>Lật khối cho vàng xuống đáy</h2>Nhìn góc <b>dưới, bên phải phía trước</b>. Đọc câu thần chú <b>2 hoặc 4 lần</b> tới khi ô vàng của góc đó úp xuống đáy. Rồi chỉ <b>xoay tầng đáy</b> để đưa góc sai tiếp theo tới chỗ này.`,
+ `${moves('34',T)}${cell('34_5','','',['Xoay đáy lần cuối','XONG!'])}${note('Giữa chừng khối sẽ rối, đừng sợ!','Không quay cả khối, cứ giữ nguyên mặt trước. Làm hết các góc sai thì khối tự về đúng màu.','w3" style="height:282px')}`);
+(async()=>{const T0={'00':'bia','11':'C1-1_bong-hoa-trang','12':'C1-2_chu-thap-trang','13':'C1-3_bon-goc-trang','21':'C2-1_sang-phai','22':'C2-2_sang-trai','31':'C3-1_chu-thap-vang','32':'C3-2_khop-canh','33':'C3-3_dua-goc','34':'C3-4_hoan-thanh'};
+const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1350},deviceScaleFactor:2});const od=path.join(__dirname,'../anh-minh-hoa');fs.mkdirSync(od,{recursive:true});
+for(const n of order){if(only.length&&!only.includes(n))continue;await p.setContent(P[n]);await p.evaluate(()=>document.fonts.ready);
+ const bad=await p.evaluate(()=>{const r=[];const g=document.querySelector('.grid'),f=document.querySelector('.ft').getBoundingClientRect();if(g&&g.getBoundingClientRect().bottom>f.top)r.push('lưới đè chân trang');const u=document.querySelector('.bub');if(u&&u.getBoundingClientRect().bottom>g.getBoundingClientRect().top-4)r.push('bong bóng quá dài '+u.offsetHeight);document.querySelectorAll('.b,.a,.note,h1').forEach(e=>{if(e.scrollWidth>e.clientWidth+1||(e.className!='b'&&e.tagName!='H1'&&e.scrollHeight>e.clientHeight+6))r.push('tràn: '+e.textContent.slice(0,30));});return r;});if(bad.length)log(n,bad);
+ await p.screenshot({path:path.join(od,`XN_rubik_${String(order.indexOf(n)+1).padStart(2,'0')}_${T0[n]}_2027-01-01.jpg`),type:'jpeg',quality:92});}await b.close();})();
