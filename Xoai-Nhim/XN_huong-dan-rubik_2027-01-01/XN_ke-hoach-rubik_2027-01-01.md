@@ -1,4 +1,6 @@
-# CHANI'S HOUSE – Bộ ảnh "Giải Rubik cùng bạn Nhím" (Tết 2027)
+# KÊNH XOÀI NHÍM 2 CHỊ EM – Bộ ảnh "Giải Rubik cùng Nhím" (Tết 2027)
+
+Không thuộc Chani's House hay Nagumi. Không dùng logo, màu, giọng văn của hai shop.
 
 ## Ý tưởng chính
 Không dùng chữ cái R, U, F. Chỉ cần nhớ một câu thần chú 4 nhịp: **Lên – Trái – Xuống – Phải** (dùng lại ở 3 trong 8 bước).
@@ -49,4 +51,12 @@ Không dùng chữ cái R, U, F. Chỉ cần nhớ một câu thần chú 4 nh�
 ## Lưu ý
 - Giải đủ 8 bước hợp với bé lớn hoặc bố mẹ làm cùng. Bé nhỏ nên bắt đầu từ ảnh 4 và 5.
 - Ảnh tự vẽ lại hoàn toàn, không dùng hình trong video mẫu.
-- Rubik's là nhãn hiệu có chủ. Nếu bán khối của hãng khác, tên sản phẩm nên ghi "khối lập phương 3x3" kèm đúng tên hãng.
+
+## Hướng ảnh thật: danh sách ảnh cần chụp
+Máy để cố định, chụp dọc, gần cửa sổ, nền bàn gọn. Chừa trống phần trên ảnh để đặt chữ. Góc chụp thấy đủ 3 mặt khối.
+
+| Ảnh | Cần chụp |
+|---|---|
+| 1. Bìa | Nhím ôm khối Rubik đang rối, nhìn máy, cười |
+| 4. Câu thần chú | 4 tấm cận tay: cột phải đẩy lên, tầng trên gạt trái, cột phải kéo xuống, tầng trên gạt phải. Mỗi tấm dừng khi đang xoay dở |
+| 9. Chữ thập vàng | 2 tấm mặt trước xoay xuôi và ngược; 3 tấm từ trên xuống: một chấm, chữ L, vạch ngang |
